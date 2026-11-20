@@ -67,6 +67,14 @@ class MNISTClassifier:
         predictions = torch.as_tensor(predictions)
         labels = torch.as_tensor(labels)
 
+        if (
+            predictions.ndim != 1
+            or labels.ndim != 1
+            or predictions.shape != labels.shape
+            or predictions.numel() == 0
+        ):
+            raise ValueError("Expected nonempty 1-D predictions and labels with the same shape")
+
         return (predictions == labels).float().mean().item() * 100
 
 if __name__ == "__main__":

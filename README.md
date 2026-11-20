@@ -162,6 +162,22 @@ python conditional_DDMP/classifier_inference.py --images results/experiment1/ddi
 
 The command reads the saved images and labels and reports requested-digit agreement and mean classifier confidence. Experiment images are in `[0, 1]`; the classifier normalizes them using MNIST mean `0.1307` and standard deviation `0.3081`. Its Python API also accepts `[-1, 1]` inputs by specifying `image_range="minus_one_one"`.
 
+## CPU regression checks
+
+With PyTorch installed, run from the repository root:
+
+```bash
+OMP_NUM_THREADS=1 python -m unittest discover -s tests -v
+```
+
+These three tests verify the classifier agreement helper using synthetic labels;
+no checkpoint, MNIST download, GPU, or training is required. The helper requires
+nonempty one-dimensional prediction and label vectors of equal length. Invalid
+shapes raise `ValueError` instead of broadcasting into a misleading score, and
+empty vectors are rejected instead of returning NaN. Valid inputs still return
+the percentage of matching labels. These checks do not validate generated image
+quality or reproduce the published experiments.
+
 ## What these results show
 
 The inspected grids contain recognizable handwritten digits with different stroke shapes and widths. Some strokes are uneven. The classifier results support successful digit conditioning on these samples.
