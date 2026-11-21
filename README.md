@@ -170,11 +170,14 @@ With PyTorch installed, run from the repository root:
 OMP_NUM_THREADS=1 python -m unittest discover -s tests -v
 ```
 
-These three tests verify the classifier agreement helper using synthetic labels;
+These seven tests verify classifier agreement and image preparation using synthetic inputs;
 no checkpoint, MNIST download, GPU, or training is required. The helper requires
 nonempty one-dimensional prediction and label vectors of equal length. Invalid
 shapes raise `ValueError` instead of broadcasting into a misleading score, and
-empty vectors are rejected instead of returning NaN. Valid inputs still return
+empty vectors are rejected instead of returning NaN. Image batches must be nonempty,
+with finite pixels within the declared `[0, 1]` or `[-1, 1]` range. Invalid pixels
+raise `ValueError` before model execution; they are not silently clamped. Image
+tests use a stub model to check normalization and input rejection. Valid labels still return
 the percentage of matching labels. These checks do not validate generated image
 quality or reproduce the published experiments.
 

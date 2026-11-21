@@ -47,12 +47,20 @@ class MNISTClassifier:
         if images.ndim != 4 or images.shape[1:] != (1, 28, 28):
             raise ValueError("Expected images with shape [N, 1, 28, 28]")
 
+        if images.shape[0] == 0:
+            raise ValueError("Expected a nonempty image batch")
+        if image_range not in ("minus_one_one", "zero_one"):
+            raise ValueError("image_range must be 'minus_one_one' or 'zero_one'")
+        if not torch.isfinite(images).all().item():
+            raise ValueError("Expected finite image pixel values")
+        lower = -1 if image_range == "minus_one_one" else 0
+        if (images < lower).any().item() or (images > 1).any().item():
+            raise ValueError(f"Expected pixel values in [{lower}, 1] for {image_range}")
+
         images = images.to(self.device)
 
         if image_range == "minus_one_one":
             images = (images + 1) / 2
-        elif image_range != "zero_one":
-            raise ValueError("image_range must be 'minus_one_one' or 'zero_one'")
 
         images = (images - 0.1307) / 0.3081
 
