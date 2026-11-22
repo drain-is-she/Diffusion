@@ -181,6 +181,25 @@ tests use a stub model to check normalization and input rejection. Valid labels 
 the percentage of matching labels. These checks do not validate generated image
 quality or reproduce the published experiments.
 
+### Automated checks
+
+The `CPU regression tests` GitHub Actions workflow runs these seven tests on
+pushes to `main`, pull requests, and manual dispatch. It uses Ubuntu 24.04,
+Python 3.13, and CPU-only PyTorch 2.12.1. The job has read-only repository
+permissions, pinned action revisions, and a ten-minute timeout.
+
+To reproduce its direct dependency in a fresh Python 3.13 virtual environment:
+
+```bash
+python -m pip install torch==2.12.1+cpu --index-url https://download.pytorch.org/whl/cpu
+OMP_NUM_THREADS=1 python -m unittest discover -s tests -v
+```
+
+Pip resolves transitive dependencies; they are not locked. This small test
+environment does not install the full experiment dependencies from
+`requirements.txt`. CI does not download MNIST or weights, run training, or
+reproduce the published image-quality measurements.
+
 ## What these results show
 
 The inspected grids contain recognizable handwritten digits with different stroke shapes and widths. Some strokes are uneven. The classifier results support successful digit conditioning on these samples.
