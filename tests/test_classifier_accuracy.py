@@ -41,6 +41,18 @@ class ClassifierAccuracyTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "nonempty"):
             self.classifier.accuracy(torch.empty(0, dtype=torch.long), [])
 
+    def test_rejects_non_digit_or_non_integer_values(self):
+        for predictions, labels in [
+            ([10], [0]),
+            ([0], [-1]),
+            ([1.5], [1]),
+            ([1], [1.5]),
+            ([True], [1]),
+        ]:
+            with self.subTest(predictions=predictions, labels=labels):
+                with self.assertRaisesRegex(ValueError, r"integer digit.*\[0, 9\]"):
+                    self.classifier.accuracy(predictions, labels)
+
 
 if __name__ == "__main__":
     unittest.main()

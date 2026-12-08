@@ -83,6 +83,23 @@ class MNISTClassifier:
         ):
             raise ValueError("Expected nonempty 1-D predictions and labels with the same shape")
 
+        if (
+            predictions.is_floating_point()
+            or predictions.is_complex()
+            or predictions.dtype == torch.bool
+            or labels.is_floating_point()
+            or labels.is_complex()
+            or labels.dtype == torch.bool
+        ):
+            raise ValueError("Expected integer digit predictions and labels in [0, 9]")
+        if (
+            (predictions < 0).any().item()
+            or (predictions > 9).any().item()
+            or (labels < 0).any().item()
+            or (labels > 9).any().item()
+        ):
+            raise ValueError("Expected integer digit predictions and labels in [0, 9]")
+
         return (predictions == labels).float().mean().item() * 100
 
 if __name__ == "__main__":
